@@ -21,6 +21,26 @@ app.get("/api/professionals/:id", (req, res) => {
 });
 
 app.post("/api/professionals", (req, res) => {
+  const requestBataAakoName = req.body.name;
+  const requestBataAakoCategory = req.body.category;
+
+  if (
+    requestBataAakoName === undefined ||
+    requestBataAakoCategory === undefined
+  ) {
+    return res.status(400).json({ message: "Name and category are required" });
+  }
+
+  const newProfessional = {
+    id: professionals.length + 1,
+    name: requestBataAakoName,
+    category: requestBataAakoCategory,
+  };
+  professionals.push(newProfessional);
+  res.status(201).json(newProfessional);
+});
+
+app.post("/api/professionals", (req, res) => {
   const name = req.body.name;
   const category = req.body.category;
 
@@ -34,6 +54,32 @@ app.post("/api/professionals", (req, res) => {
   };
   professionals.push(newProfessional);
   res.status(201).json(newProfessional);
+});
+
+app.put("/api/professionals/:id", (req, res) => {
+  const id = req.params.id;
+  const idInNumber = parseInt(id);
+
+  const foundProfessional = professionals.find(
+    (professional) => professional.id === idInNumber
+  );
+
+  if (foundProfessional === undefined) {
+    return res.status(404).json({ message: "Professional not found" });
+  }
+
+  const name = req.body.name;
+  const category = req.body.category;
+
+  if (name !== undefined) {
+    foundProfessional.name = name;
+  }
+
+  if (category !== undefined) {
+    foundProfessional.category = category;
+  }
+
+  res.status(200).json(foundProfessional);
 });
 
 app.delete("/api/professionals/:id", (req, res) => {
